@@ -11,9 +11,14 @@ A small, dependency-free Python toolkit for studying the 256-byte EDID block emb
 - `tools/ms213x_edid_scan.py` — read-only scan of firmware checksums, EDID base/CTA blocks, descriptors, DTDs, name/range/serial tags, and identity patterns.
 - `tools/ms213x_edid_diff.py` — read-only comparison of an original image and a candidate image; verifies image/EDID checksums and reports changed regions. `--require-edid-only` rejects changes outside the EDID block (plus the firmware code-checksum bytes).
 - `docs/edid-layout.md` — the offsets, checksum formulas, 256-byte constraints, and common parsing traps.
+- `docs/edid-extraction.md` — how to read an EDID from a Windows or Linux host, validate it, and record only the fields needed for an identity decision.
+- `docs/image-build.md` — the full selective-edit method: which fields to copy, which to keep, checksum order, and offline verification.
+- `docs/case-study.md` — a sanitized 256 B vs 384 B case study with the actual field policy and pitfalls, but no serial or raw dump.
 - `docs/workflow.md` — a safe backup → scan → offline diff → flash → independent readback workflow, plus recovery notes.
 
-The tools never open a USB device. Flashing is deliberately out of scope.
+The tools never open a USB device. Flashing is deliberately out of scope. The
+docs describe the full extraction/build workflow, but raw target EDID and vendor
+firmware are not redistributed.
 
 ## Quick start
 
@@ -44,6 +49,18 @@ python tools/ms213x_edid_diff.py path/to/original.bin path/to/candidate.bin --re
 
 This is an independent project; it is not affiliated with UGREEN, MacroSilicon/Ultrasemi, VESA, or the upstream flasher author.
 
+## Case study
+
+The sanitized case study documents the actual 256-byte capture EDID vs
+384-byte target EDID problem: identity/name replacement, the four occupied
+descriptor slots, the missing `0xFF` serial slot, the official `256×160` mode,
+the range/CTA conflict, and the 40-byte diff. It contains **no serial value, no
+raw EDID, and no firmware**.
+
+See [docs/case-study.md](docs/case-study.md), and the method in
+[docs/edid-extraction.md](docs/edid-extraction.md) and
+[docs/image-build.md](docs/image-build.md).
+
 ## Known limits
 
 A 256-byte EDID is **base block (128 B) + one CTA extension (128 B)**. If the base block already uses all four 18-byte descriptor slots (two DTDs, range, name), there is no free slot for a `0xFF` serial descriptor or a second extension. EDID 1.4 with two extensions, DisplayID, 4K DTDs, or 10-bit color cannot be added “for free” to that layout.
@@ -60,7 +77,10 @@ A 256-byte EDID is **base block (128 B) + one CTA extension (128 B)**. If the ba
 ├── THIRD_PARTY_NOTICES.md
 ├── .gitignore
 ├── docs/
+│   ├── case-study.md
+│   ├── edid-extraction.md
 │   ├── edid-layout.md
+│   ├── image-build.md
 │   └── workflow.md
 └── tools/
     ├── ms213x_edid_scan.py
