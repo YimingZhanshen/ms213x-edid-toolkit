@@ -1,0 +1,24 @@
+# Firmware and device dumps must not be committed.
+*.bin
+*.log
+*.exe
+*.dll
+*.tmp
+
+# Private evidence / local work directories.
+firmware/
+evidence/
+archive/
+private/
+
+# Python.
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# OS/editor noise.
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
